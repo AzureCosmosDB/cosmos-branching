@@ -14,12 +14,15 @@ production credential or engine socket to workers.
 Run on a trusted, disposable Linux host with Python 3.10+, `venv`, and an
 already-running, authenticated Docker engine. Use `podman` instead of `docker`
 for a privileged-capable rootful Podman engine. Set `SKILL_DIR` to the directory
-containing this installed skill. From a new scratch working directory:
+containing this installed skill (normally `.agents/skills/native-cosmos-branching`
+in the project; use its absolute path before changing directories). From a new,
+empty scratch working directory run the following in a **bash** shell:
 
 ```sh
 set -eu
 export COSMOS_BRANCH_RUNTIME=docker
-export COSMOS_BRANCH_APPLIANCE_IMAGE="$(cat "$SKILL_DIR/image.txt")"
+COSMOS_BRANCH_APPLIANCE_IMAGE="$(cat "$SKILL_DIR/image.txt")"
+export COSMOS_BRANCH_APPLIANCE_IMAGE
 "$COSMOS_BRANCH_RUNTIME" pull "$COSMOS_BRANCH_APPLIANCE_IMAGE"
 exporter=$("$COSMOS_BRANCH_RUNTIME" create --pull=never "$COSMOS_BRANCH_APPLIANCE_IMAGE")
 trap '"$COSMOS_BRANCH_RUNTIME" rm -v "$exporter" >/dev/null' EXIT
@@ -28,7 +31,8 @@ for file in client.py probe.py smoke.py; do
 done
 python3 -m venv .venv
 .venv/bin/python -m pip install azure-cosmos==4.17.1
-export M2_SDK_KEY="$(.venv/bin/python -c 'import base64; from probe import KEY; print(base64.b64encode(KEY).decode())')"
+M2_SDK_KEY="$(.venv/bin/python -c 'import base64; from probe import KEY; print(base64.b64encode(KEY).decode())')"
+export M2_SDK_KEY
 unset PYTHONOPTIMIZE
 .venv/bin/python smoke.py
 ```
