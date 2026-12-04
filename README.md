@@ -1,5 +1,7 @@
 # Cosmos DB branching for coding agents
 
+**Public preview:** Database branching for the Linux vNext Azure Cosmos DB emulator.
+
 Give each task a writable copy of the same test data, without loading it again.
 Your application uses its usual Cosmos DB SDK. This works with the Linux vNext
 **emulator** on a trusted development machine or CI runner, not a live Azure
