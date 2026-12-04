@@ -45,15 +45,38 @@ run needs network access to GHCR, the emulator's image registry and PyPI.
 Session data is disposable: it is removed when the session closes. There is
 no native diff, merge or transfer to another runner.
 
+## Try it on a task from your own app
+
+These are example prompts to adapt to your tests, not bundled demos. Use
+synthetic or approved fixtures and run the branches on the same host.
+
+**Test two checkout changes without competing for the last item.**
+“Use the branching skill to seed one unit of inventory. On one branch, run
+my reservation test; on another, run my sold-out test. Verify the reservation
+leaves zero units on the first branch. On the second, verify there is still
+one unit before selling it, then check that a second purchase is rejected.”
+
+**Rehearse a document backfill before changing the reader.**
+“Seed three synthetic customer profiles: one with the old address format, one
+already converted, and one with no address. Fork two branches. Run my backfill
+on one and leave the other untouched. Read back the same three IDs on both:
+only the old address on the backfill branch should have changed.”
+
+**Hand a reproduced bug to a second agent without replaying the setup.**
+“Use my synthetic subscription fixture to reproduce a renewal bug that leaves
+two pending invoices. Once reproduced, stop writes and seal that branch. Give
+the fix agent a child branch and the matching code revision. Have it verify
+that both pending invoices are there *before* testing the repair. Fork a
+second child from the same sealed parent as a control: it should still show
+the bug after the repair on the first child.”
+
 ## What to check in the bug bash
 
 - **First run:** The smoke test should report that a child inherited branch A's
   changes, branch B kept writing, and cleanup succeeded. It uses synthetic data;
   the order prices in the diagram illustrate the workflow, not literal test output.
-- **Your own test:** Ask Copilot: “Seed my test fixture once, then run two tests
-  that change the same item on separate branches. Read the item back on both
-  branches to verify neither saw the other's write.” Use synthetic or approved
-  test data. Follow up from one modified branch if your workflow needs it.
+- **Your own test:** Try one of the prompts above with an existing test. Note
+  how long it takes to get a trustworthy result compared with your usual setup.
 - **Blocked at pull?** A successful `docker login` alone does not grant package
   access. If the pinned digest returns `denied` or `manifest unknown`, ask the
   organizer to confirm your package access and digest. For GitHub Actions, the
