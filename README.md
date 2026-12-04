@@ -5,10 +5,6 @@ Your application uses its usual Cosmos DB SDK. This works with the Linux vNext
 **emulator** on a trusted development machine or CI runner, not a live Azure
 account.
 
-**Bug bash candidate, not a public preview.** Invited testers need access to
-both this repository and the image. The skill pins the [current candidate](.github/skills/native-cosmos-branching/image.txt)
-by digest so everyone tests the same build. You do not need to build it yourself.
-
 ```mermaid
 flowchart LR
     Seed["Seed once: $100 order<br/>Stop and seal"] --> A["Discount task<br/>Own endpoint: $90"]
@@ -22,7 +18,7 @@ a data fork does not create a worktree.
 
 ## Try it with GitHub Copilot
 
-1. For the tested path, use a disposable Linux runner with Python 3.10+, `venv`, and Docker
+1. Use a disposable Linux runner with Python 3.10+, `venv`, and Docker
    (Linux containers) or rootful Podman. The appliance runs privileged. Do not
    run untrusted code inside it or give workers access to the engine.
 2. Obtain read access to this repo and the [appliance package](https://github.com/AzureCosmosDB/cosmos-agent-branching/pkgs/container/cosmos-agent-branching%2Fappliance).
@@ -37,6 +33,8 @@ a data fork does not create a worktree.
 
 4. Ask your agent: **“Use native-cosmos-branching to pull the pinned emulator
    image and run the sibling and follow-up smoke test. Do not build an image.”**
+   On success, the child branch inherits its parent's changes, the sibling
+   keeps writing, and the session cleans up its data.
 
 The [skill](.github/skills/native-cosmos-branching/SKILL.md) includes the
 verified image digest and the commands for testing your own application. No
@@ -70,18 +68,10 @@ that both pending invoices are there *before* testing the repair. Fork a
 second child from the same sealed parent as a control: it should still show
 the bug after the repair on the first child.”
 
-## What to check in the bug bash
+## Troubleshooting image pulls
 
-- **First run:** The smoke test should report that a child inherited branch A's
-  changes, branch B kept writing, and cleanup succeeded. It uses synthetic data;
-  the order prices in the diagram illustrate the workflow, not literal test output.
-- **Your own test:** Try one of the prompts above with an existing test. Note
-  how long it takes to get a trustworthy result compared with your usual setup.
-- **Blocked at pull?** A successful `docker login` alone does not grant package
-  access. If the pinned digest returns `denied` or `manifest unknown`, ask the
-  organizer to confirm your package access and digest. For GitHub Actions, the
-  **calling repository** needs package read access too. Do not switch to `latest`.
-
-When reporting a problem to the organizer, include the image digest, OS and CPU
-architecture, Docker or Podman version, the first failing step, and what you
-expected. Do not include credentials, customer data, or unredacted logs.
+If the pull returns `denied` or `manifest unknown`, check that your signed-in
+account can read the package and that the image reference matches the
+[digest pinned by the skill](.github/skills/native-cosmos-branching/image.txt).
+In GitHub Actions, the repository running the workflow also needs package read
+access. A successful `docker login` alone does not grant that access.
