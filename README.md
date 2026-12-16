@@ -23,25 +23,31 @@ a data fork does not create a worktree.
 1. Use a disposable Linux runner with Python 3.10+, `venv`, and Docker
    (Linux containers) or rootful Podman. The appliance runs privileged. Do not
    run untrusted code inside it or give workers access to the engine.
-2. Obtain read access to this repo and the [appliance package](https://github.com/AzureCosmosDB/cosmos-agent-branching/pkgs/container/cosmos-agent-branching%2Fappliance).
-   Authenticate the same engine and user that will run the skill, e.g.
-   `docker login ghcr.io` with a GitHub credential authorized to read the package.
-   Anonymous pulls are not supported. Never paste credentials into an agent prompt.
+2. The skill pulls the branching appliance from Microsoft Container Registry
+   (MCR). No registry login or Azure subscription is required. To download
+   the pinned image ahead of time, run:
+
+   ```sh
+   docker pull mcr.microsoft.com/cosmosdb/cosmos-agent-branching@sha256:2f0a174cb6d54fbc3d7372844e571cd9fa6241b4a8a2b89ae6fc8155e069a3df
+   ```
+
+   For rootful Podman, replace `docker` with `podman`.
 3. From your project, install the skill (requires Node.js and access to GitHub):
 
    ```sh
    npx skills add AzureCosmosDB/cosmos-branching --skill native-cosmos-branching --agent github-copilot -y
    ```
 
-4. Ask your agent: **“Use native-cosmos-branching to pull the pinned emulator
-   image and run the sibling and follow-up smoke test. Do not build an image.”**
+4. Ask your agent: **“Use native-cosmos-branching to pull the pinned appliance
+   and run the REST and Python SDK checks. Do not build an image or count
+   skipped tests as passes.”**
    On success, the child branch inherits its parent's changes, the sibling
    keeps writing, and the session cleans up its data.
 
 The [skill](.github/skills/native-cosmos-branching/SKILL.md) includes the
 verified image digest and the commands for testing your own application. No
 implementation repository, Dockerfile, or Compose project is needed. The first
-run needs network access to GHCR, the emulator's image registry and PyPI.
+run needs network access to MCR for the appliance and emulator, and to PyPI.
 Session data is disposable: it is removed when the session closes. There is
 no native diff, merge or transfer to another runner.
 
@@ -72,8 +78,7 @@ the bug after the repair on the first child.”
 
 ## Troubleshooting image pulls
 
-If the pull returns `denied` or `manifest unknown`, check that your signed-in
-account can read the package and that the image reference matches the
-[digest pinned by the skill](.github/skills/native-cosmos-branching/image.txt).
-In GitHub Actions, the repository running the workflow also needs package read
-access. A successful `docker login` alone does not grant that access.
+If the pull fails, check network access to MCR and compare the image reference
+with the [digest pinned by the skill](.github/skills/native-cosmos-branching/image.txt).
+Use the [MCR tag list](https://mcr.microsoft.com/v2/cosmosdb/cosmos-agent-branching/tags/list)
+to check availability. A Docker image name isn't a browser download URL.

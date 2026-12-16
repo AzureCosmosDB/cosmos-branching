@@ -12,15 +12,16 @@ production credential or engine socket to workers.
 ## Coordinator: get the client and try the fixture
 
 Run on a trusted, disposable Linux host with Python 3.10+, `venv`, and an
-already-running, authenticated Docker engine. Use `podman` instead of `docker`
-for a privileged-capable rootful Podman engine. Set `SKILL_DIR` to the directory
+already-running Docker engine. Microsoft Container Registry (MCR) supports
+anonymous pulls. Set `COSMOS_BRANCH_RUNTIME=podman` and export it before running
+the commands for rootful Podman. Set `SKILL_DIR` to the directory
 containing this installed skill (normally `.agents/skills/native-cosmos-branching`
 in the project; use its absolute path before changing directories). From a new,
 empty scratch working directory run the following in a **bash** shell:
 
 ```sh
-set -eu
-export COSMOS_BRANCH_RUNTIME=docker
+set -euo pipefail
+export COSMOS_BRANCH_RUNTIME="${COSMOS_BRANCH_RUNTIME:-docker}"
 COSMOS_BRANCH_APPLIANCE_IMAGE="$(cat "$SKILL_DIR/image.txt")"
 export COSMOS_BRANCH_APPLIANCE_IMAGE
 "$COSMOS_BRANCH_RUNTIME" pull "$COSMOS_BRANCH_APPLIANCE_IMAGE"
@@ -33,16 +34,19 @@ python3 -m venv .venv
 .venv/bin/python -m pip install azure-cosmos==4.17.1
 M2_SDK_KEY="$(.venv/bin/python -c 'import base64; from probe import KEY; print(base64.b64encode(KEY).decode())')"
 export M2_SDK_KEY
-unset PYTHONOPTIMIZE
-.venv/bin/python smoke.py
+unset PYTHONOPTIMIZE PYTHONPATH
+export COSMOS_BRANCH_LIVE_TEST=1
+.venv/bin/python -B -W error::ResourceWarning probe.py
+.venv/bin/python -B -W error::ResourceWarning smoke.py
 ```
 
 Use the digest bundled with the trusted installation, never a worker-supplied
 image. Do not fall back to `latest`, building locally, or another repository.
-On a denied pull, stop and request package read access. The exporter is a
+If the pull fails, stop and check the digest and network access to MCR. The exporter is a
 stopped container; the client starts and cleans up the actual appliance. A
-successful smoke test reports that the child inherited A, B continued verified
-writes, and session cleanup was confirmed. This is a scripted SDK test, not a
+successful run requires at least one live REST test with no skips and the SDK's
+`Nested appliance passed (` message confirming that the child inherited A,
+B continued verified writes, and cleanup succeeded. This is a scripted test, not a
 coding-agent benchmark.
 
 ## Coordinator: use your own fixture
