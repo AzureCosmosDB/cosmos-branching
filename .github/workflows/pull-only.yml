@@ -7,7 +7,6 @@ on:
       - '.github/workflows/pull-only.yml'
 permissions:
   contents: read
-  packages: read
 jobs:
   smoke:
     runs-on: ubuntu-24.04
@@ -22,16 +21,18 @@ jobs:
           cd "$RUNNER_TEMP/consumer"
           npx --yes skills add "$GITHUB_WORKSPACE" --skill native-cosmos-branching --agent github-copilot -y
           test -f .agents/skills/native-cosmos-branching/image.txt
-      - name: Authenticate to GHCR
-        env:
-          TOKEN: ${{ github.token }}
-        run: printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      - name: Run installed skill's pull-only quickstart
+      - name: Pull anonymously from MCR and run REST and SDK checks
         working-directory: ${{ runner.temp }}/consumer
         run: |
           export SKILL_DIR="$PWD/.agents/skills/native-cosmos-branching"
+          export DOCKER_CONFIG="$RUNNER_TEMP/empty-docker-config"
+          mkdir "$DOCKER_CONFIG"
           mkdir smoke
           cd smoke
           awk '/^```sh$/{p=1; next} /^```$/{p=0} p' "$SKILL_DIR/SKILL.md" > quickstart.sh
           test -s quickstart.sh
-          bash quickstart.sh
+          set -o pipefail
+          bash quickstart.sh 2>&1 | tee smoke.log
+          grep -Eq '^Ran [1-9][0-9]* tests? in ' smoke.log
+          grep -qx 'OK' smoke.log
+          grep -qF 'Nested appliance passed (' smoke.log
