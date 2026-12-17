@@ -25,10 +25,10 @@ a data fork does not create a worktree.
    run untrusted code inside it or give workers access to the engine.
 2. The skill pulls the branching appliance from Microsoft Container Registry
    (MCR). No registry login or Azure subscription is required. To download
-   the pinned image ahead of time, run:
+   the current preview image ahead of time, run:
 
    ```sh
-   docker pull mcr.microsoft.com/cosmosdb/cosmos-agent-branching@sha256:2f0a174cb6d54fbc3d7372844e571cd9fa6241b4a8a2b89ae6fc8155e069a3df
+   docker pull mcr.microsoft.com/cosmosdb/cosmos-agent-branching:preview
    ```
 
    For rootful Podman, replace `docker` with `podman`.
@@ -38,14 +38,15 @@ a data fork does not create a worktree.
    npx skills add AzureCosmosDB/cosmos-branching --skill native-cosmos-branching --agent github-copilot -y
    ```
 
-4. Ask your agent: **“Use native-cosmos-branching to pull the pinned appliance
+4. Ask your agent: **“Use native-cosmos-branching to pull the preview appliance
    and run the REST and Python SDK checks. Do not build an image or count
    skipped tests as passes.”**
    On success, the child branch inherits its parent's changes, the sibling
    keeps writing, and the session cleans up its data.
 
 The [skill](.github/skills/native-cosmos-branching/SKILL.md) includes the
-verified image digest and the commands for testing your own application. No
+commands for testing your own application. The `preview` tag tracks new
+preview builds, so pull it before each session. No
 implementation repository, Dockerfile, or Compose project is needed. The first
 run needs network access to MCR for the appliance and emulator, and to PyPI.
 Session data is disposable: it is removed when the session closes. There is
@@ -79,7 +80,7 @@ the bug after the repair on the first child.”
 ## Troubleshooting image pulls
 
 If the pull fails, check network access to MCR and compare the image reference
-with the [digest pinned by the skill](.github/skills/native-cosmos-branching/image.txt).
+with the [image tag used by the skill](.github/skills/native-cosmos-branching/image.txt).
 Use the [MCR tag list](https://mcr.microsoft.com/v2/cosmosdb/cosmos-agent-branching/tags/list)
 to check availability. A Docker image name isn't a browser download URL.
 

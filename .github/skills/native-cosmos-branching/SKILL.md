@@ -1,6 +1,6 @@
 ---
 name: native-cosmos-branching
-description: Pull the pinned Cosmos DB emulator appliance and coordinate isolated writable data branches for parallel local or CI tasks, or use an assigned branch endpoint.
+description: Pull the preview Cosmos DB emulator appliance and coordinate isolated writable data branches for parallel local or CI tasks, or use an assigned branch endpoint.
 ---
 
 # Native Cosmos DB branching
@@ -40,9 +40,10 @@ export COSMOS_BRANCH_LIVE_TEST=1
 .venv/bin/python -B -W error::ResourceWarning smoke.py
 ```
 
-Use the digest bundled with the trusted installation, never a worker-supplied
-image. Do not fall back to `latest`, building locally, or another repository.
-If the pull fails, stop and check the digest and network access to MCR. The exporter is a
+Pull the `preview` tag from the trusted installation's `image.txt` before each
+session because the tag can move to a newer build. Never use a worker-supplied
+image or fall back to `latest`, building locally, or another repository.
+If the pull fails, stop and check the tag and network access to MCR. The exporter is a
 stopped container; the client starts and cleans up the actual appliance. A
 successful run requires at least one live REST test with no skips and the SDK's
 `Nested appliance passed (` message confirming that the child inherited A,
