@@ -82,3 +82,11 @@ If the pull fails, check network access to MCR and compare the image reference
 with the [digest pinned by the skill](.github/skills/native-cosmos-branching/image.txt).
 Use the [MCR tag list](https://mcr.microsoft.com/v2/cosmosdb/cosmos-agent-branching/tags/list)
 to check availability. A Docker image name isn't a browser download URL.
+
+## Report a branching issue
+
+Report problems with the skill or the branching appliance in the
+[Azure Cosmos DB Emulator issue tracker](https://github.com/Azure/azure-cosmos-db-emulator-docker/issues?q=is%3Aissue%20state%3Aopen%20label%3AcosmosEmulatorVnextPreview).
+If you don't see a matching issue, [file a vNext emulator bug report](https://github.com/Azure/azure-cosmos-db-emulator-docker/issues/new?template=bug-report-for-vnext-emulator.md).
+Include "branching" in the title, your operating system, your container runtime
+and version, and steps to reproduce the problem using synthetic data.
